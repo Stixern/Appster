@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
+import * as Haptics from "expo-haptics";
 
 const HITSTER_PREFIX = "https://app.hitsternordics.com/resources/songs/";
 
@@ -31,12 +32,17 @@ export default function QrScannerScreen({ navigation }) {
 
   const scanningHandler = useMemo(() => {
     if (!isCameraReady || !isScanningEnabled) return undefined;
-    return ({ data }) => {
+    return async ({ data }) => {
       setIsScanningEnabled(false);
 
       const songId = extractHitsterSongId(data);
 
       if (!songId) return;
+      try {
+        await Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Success
+        );
+      } catch {}
       navigation.replace("Result", { id: songId });
     };
   }, [isCameraReady, isScanningEnabled, navigation]);
